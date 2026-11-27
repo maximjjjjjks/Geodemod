@@ -1,7 +1,7 @@
 {
-  "geode": "5.11.2",
+  "geode": "5.0.0",
   "gd": {
-    "android": "2.2081"
+    "android": "*"
   },
   "id": "fallback.music",
   "name": "Fallback Music",
@@ -35,6 +35,12 @@
           }
         ]
       }
+    },
+    "fallback-path": {
+      "type": "string",
+      "name": "Fallback file path (manual)",
+      "description": "Use this if the file picker doesn't work. Full path to an audio file, e.g. /storage/emulated/0/Music/song.mp3",
+      "default": ""
     },
     "volume": {
       "type": "float",
