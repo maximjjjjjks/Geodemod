@@ -1,0 +1,52 @@
+{
+  "geode": "5.0.0",
+  "gd": {
+    "android": "2.2081"
+  },
+  "id": "fallback.music",
+  "name": "Fallback Music",
+  "version": "v1.0.0",
+  "developer": "FallbackMusic",
+  "description": "Plays a selected fallback track when a level music file is missing.",
+  "settings": {
+    "enabled": {
+      "type": "bool",
+      "name": "Enable Fallback Music",
+      "default": true
+    },
+    "fallback-file": {
+      "type": "file",
+      "name": "Fallback audio file",
+      "description": "Choose an audio file stored on your device.",
+      "default": "",
+      "control": {
+        "dialog": "open",
+        "filters": [
+          {
+            "files": [
+              "*.mp3",
+              "*.ogg",
+              "*.wav",
+              "*.flac",
+              "*.aiff",
+              "*.m4a"
+            ],
+            "description": "Audio files"
+          }
+        ]
+      }
+    },
+    "volume": {
+      "type": "float",
+      "name": "Fallback volume",
+      "default": 0.7,
+      "min": 0.0,
+      "max": 1.0,
+      "control": {
+        "slider": true,
+        "arrows": false,
+        "input": false
+      }
+    }
+  }
+}
