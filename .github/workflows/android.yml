@@ -12,17 +12,19 @@ jobs:
 
     steps:
       - name: Download source
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Build Android ARM64 mod
         uses: geode-sdk/build-geode-mod@main
         id: build
         with:
-          sdk: given
+          bindings: geode-sdk/bindings
+          bindings-ref: main
+          sdk: latest
           target: Android64
 
       - name: Upload mod
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: FallbackMusic-Android64
           path: ${{ steps.build.outputs.build-output }}/*.geode
