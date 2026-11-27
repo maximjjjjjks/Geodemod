@@ -8,29 +8,22 @@
 using namespace geode::prelude;
 
 namespace {
-    // The engine's background volume is global. Remember its previous value
-    // so the user's fallback volume is restored when a normal song is played.
     bool s_volumeOverridden = false;
     float s_previousBackgroundVolume = 1.0f;
 
     bool isReadableFile(std::filesystem::path const& path) {
         if (path.empty()) return false;
-
         std::error_code ec;
         return std::filesystem::is_regular_file(path, ec) && !ec;
     }
 
     bool originalSongExists(gd::string const& rawPath) {
         std::filesystem::path path(rawPath.c_str());
-
-        // Some GD music paths are relative to the game's working directory.
         if (isReadableFile(path)) return true;
 
-        // Also try the current working directory explicitly.
         std::error_code ec;
         auto absolute = std::filesystem::current_path(ec) / path;
         if (!ec && isReadableFile(absolute)) return true;
-
         return false;
     }
 
@@ -42,11 +35,22 @@ namespace {
     }
 }
 
-// This hook checks the requested music path before passing it to the original
-// FMODAudioEngine implementation. It deliberately does not intercept effects.
 class $modify(FallbackMusicAudioEngine, FMODAudioEngine) {
     void playMusic(gd::string path, bool shouldLoop, float fadeInTime, int channel) {
         auto mod = Mod::get();
+
+        // Diagnostic messages for the next Geode log.
+        auto debugFallback =
+            mod->getSettingValue<std::filesystem::path>("fallback-file");
+
+        log::info("FallbackMusic: playMusic called");
+        log::info("FallbackMusic: requested path = {}", path.c_str());
+        log::info("FallbackMusic: enabled = {}",
+            mod->getSettingValue<bool>("enabled"));
+        log::info("FallbackMusic: fallback path = {}",
+            debugFallback.string());
+        log::info("FallbackMusic: fallback exists = {}",
+            isReadableFile(debugFallback));
 
         if (!mod->getSettingValue<bool>("enabled")) {
             restoreBackgroundVolume(this);
@@ -63,14 +67,12 @@ class $modify(FallbackMusicAudioEngine, FMODAudioEngine) {
             return;
         }
 
-        // Do not try to substitute an empty or inaccessible fallback.
         if (!isReadableFile(fallbackPath)) {
             restoreBackgroundVolume(this);
             FMODAudioEngine::playMusic(path, shouldLoop, fadeInTime, channel);
             return;
         }
 
-        // Avoid recursively treating the fallback itself as a missing song.
         std::error_code ec;
         auto requested = std::filesystem::weakly_canonical(
             std::filesystem::path(path.c_str()), ec
@@ -92,10 +94,7 @@ class $modify(FallbackMusicAudioEngine, FMODAudioEngine) {
         gd::string replacement(replacementText.c_str());
 
         FMODAudioEngine::playMusic(
-            replacement,
-            shouldLoop,
-            fadeInTime,
-            channel
+            replacement, shouldLoop, fadeInTime, channel
         );
 
         auto volume = static_cast<float>(
